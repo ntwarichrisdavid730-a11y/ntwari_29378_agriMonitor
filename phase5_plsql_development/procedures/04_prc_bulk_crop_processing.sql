@@ -1,0 +1,65 @@
+
+-- Name: NTWARI CHRIS DAVID
+-- Student ID: 29378
+-- Group: Monday (Group I)
+-- Project: AgriMonitor Rwanda
+-- Phase V: PL/SQL Development
+-- Procedure: Bulk processing of crop loss records
+
+CREATE OR REPLACE PROCEDURE PRC_BULK_CROP_PROCESSING (
+    P_FARMER_CROP_ID IN CROP_LOSS.FARMER_CROP_ID%TYPE,
+    P_TOTAL_LOSS OUT NUMBER,
+    P_RECORD_COUNT OUT NUMBER
+)
+AS
+    CURSOR C_CROP_LOSS IS
+        SELECT QTY_KG
+        FROM CROP_LOSS
+        WHERE FARMER_CROP_ID = P_FARMER_CROP_ID;
+
+    TYPE T_LOSS_LIST IS TABLE OF CROP_LOSS.QTY_KG%TYPE
+        INDEX BY PLS_INTEGER;
+
+    V_LOSS_LIST T_LOSS_LIST;
+BEGIN
+    IF P_FARMER_CROP_ID IS NULL THEN
+        RAISE_APPLICATION_ERROR(
+            -20030,
+            'Farmer crop ID cannot be null.'
+        );
+    END IF;
+
+    P_TOTAL_LOSS := 0;
+    P_RECORD_COUNT := 0;
+
+    OPEN C_CROP_LOSS;
+
+    LOOP
+        FETCH C_CROP_LOSS
+        BULK COLLECT INTO V_LOSS_LIST
+        LIMIT 500;
+
+        EXIT WHEN V_LOSS_LIST.COUNT = 0;
+
+        FOR I IN 1 .. V_LOSS_LIST.COUNT LOOP
+            P_TOTAL_LOSS := P_TOTAL_LOSS + V_LOSS_LIST(I);
+            P_RECORD_COUNT := P_RECORD_COUNT + 1;
+        END LOOP;
+    END LOOP;
+
+    CLOSE C_CROP_LOSS;
+
+EXCEPTION
+    WHEN VALUE_ERROR THEN
+        IF C_CROP_LOSS%ISOPEN THEN
+            CLOSE C_CROP_LOSS;
+        END IF;
+        RAISE_APPLICATION_ERROR(-20031, 'Invalid crop loss value.');
+
+    WHEN OTHERS THEN
+        IF C_CROP_LOSS%ISOPEN THEN
+            CLOSE C_CROP_LOSS;
+        END IF;
+        RAISE;
+END;
+/

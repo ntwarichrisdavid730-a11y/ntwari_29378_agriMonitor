@@ -1,0 +1,53 @@
+
+-- Name: NTWARI CHRIS DAVID
+-- Student ID: 29378
+-- Group: Monday (Group I)
+-- Project: AgriMonitor Rwanda
+-- Phase V: PL/SQL Development
+-- Procedure: Record crop loss
+
+CREATE OR REPLACE PROCEDURE PRC_RECORD_CROP_LOSS (
+    P_FARMER_CROP_ID IN CROP_LOSS.FARMER_CROP_ID%TYPE,
+    P_LOSS_STAGE_ID IN CROP_LOSS.LOSS_STAGE_ID%TYPE,
+    P_QTY_KG IN OUT CROP_LOSS.QTY_KG%TYPE
+)
+AS
+    V_TOTAL_LOSS CROP_LOSS.QTY_KG%TYPE;
+BEGIN
+    IF P_QTY_KG IS NULL OR P_QTY_KG < 0 THEN
+        RAISE_APPLICATION_ERROR(
+            -20004,
+            'Crop loss quantity must be zero or greater.'
+        );
+    END IF;
+
+    MERGE INTO CROP_LOSS cl
+    USING (
+        SELECT P_FARMER_CROP_ID AS FC_ID,
+               P_LOSS_STAGE_ID AS LS_ID
+        FROM DUAL
+    ) src
+    ON (
+        cl.FARMER_CROP_ID = src.FC_ID
+        AND cl.LOSS_STAGE_ID = src.LS_ID
+    )
+    WHEN MATCHED THEN
+        UPDATE SET cl.QTY_KG = P_QTY_KG
+    WHEN NOT MATCHED THEN
+        INSERT (FARMER_CROP_ID, LOSS_STAGE_ID, QTY_KG)
+        VALUES (P_FARMER_CROP_ID, P_LOSS_STAGE_ID, P_QTY_KG);
+
+    SELECT NVL(SUM(QTY_KG), 0)
+    INTO V_TOTAL_LOSS
+    FROM CROP_LOSS
+    WHERE FARMER_CROP_ID = P_FARMER_CROP_ID;
+
+    P_QTY_KG := V_TOTAL_LOSS;
+
+EXCEPTION
+    WHEN DUP_VAL_ON_INDEX THEN
+        RAISE_APPLICATION_ERROR(-20005, 'Duplicate crop loss record.');
+    WHEN VALUE_ERROR THEN
+        RAISE_APPLICATION_ERROR(-20006, 'Invalid crop loss value.');
+END;
+/

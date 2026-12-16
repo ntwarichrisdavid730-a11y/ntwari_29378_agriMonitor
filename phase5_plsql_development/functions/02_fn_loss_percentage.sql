@@ -1,0 +1,41 @@
+
+-- Name: NTWARI CHRIS DAVID 
+-- Student ID: 29378
+-- Group: Monday (Group I)
+-- Project: AgriMonitor Rwanda
+-- Phase V: PL/SQL Development
+-- Function: Calculate crop loss percentage
+
+CREATE OR REPLACE FUNCTION FN_LOSS_PERCENTAGE (
+    P_FARMER_CROP_ID IN FARMER_CROP.FARMER_CROP_ID%TYPE
+)
+RETURN NUMBER
+AS
+    V_HARVEST FARMER_CROP.TOTAL_HARVEST_KG%TYPE;
+    V_LOSS CROP_LOSS.QTY_KG%TYPE;
+BEGIN
+    SELECT TOTAL_HARVEST_KG
+    INTO V_HARVEST
+    FROM FARMER_CROP
+    WHERE FARMER_CROP_ID = P_FARMER_CROP_ID;
+
+    SELECT NVL(SUM(QTY_KG), 0)
+    INTO V_LOSS
+    FROM CROP_LOSS
+    WHERE FARMER_CROP_ID = P_FARMER_CROP_ID;
+
+    IF NVL(V_HARVEST, 0) = 0 THEN
+        RETURN 0;
+    END IF;
+
+    RETURN ROUND((V_LOSS / V_HARVEST) * 100, 2);
+
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        RAISE_APPLICATION_ERROR(-20012, 'Farmer crop record not found.');
+    WHEN ZERO_DIVIDE THEN
+        RAISE_APPLICATION_ERROR(-20013, 'Harvest quantity cannot be zero.');
+    WHEN OTHERS THEN
+        RAISE_APPLICATION_ERROR(-20014, 'Unable to calculate loss percentage.');
+END;
+/

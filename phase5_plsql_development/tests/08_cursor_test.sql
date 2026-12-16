@@ -1,0 +1,37 @@
+
+-- Name: NTWARI CHRIS DAVID 
+-- Student ID: 29378
+-- Group: Monday (Group I)
+-- Project: AgriMonitor Rwanda
+-- Test: Explicit cursor and BULK COLLECT
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+    V_TOTAL_LOSS NUMBER;
+    V_RECORD_COUNT NUMBER;
+    V_EXPECTED_TOTAL NUMBER;
+BEGIN
+    V_EXPECTED_TOTAL := FN_TOTAL_CROP_LOSS(1);
+
+    PRC_BULK_CROP_PROCESSING(
+        1,
+        V_TOTAL_LOSS,
+        V_RECORD_COUNT
+    );
+
+    DBMS_OUTPUT.PUT_LINE('Expected total loss: ' || V_EXPECTED_TOTAL);
+    DBMS_OUTPUT.PUT_LINE('Cursor total loss: ' || V_TOTAL_LOSS);
+    DBMS_OUTPUT.PUT_LINE('Records processed: ' || V_RECORD_COUNT);
+
+    IF V_TOTAL_LOSS = V_EXPECTED_TOTAL THEN
+        DBMS_OUTPUT.PUT_LINE('TEST PASSED');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('TEST FAILED');
+    END IF;
+
+EXCEPTION
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE('TEST ERROR: ' || SQLERRM);
+END;
+/
