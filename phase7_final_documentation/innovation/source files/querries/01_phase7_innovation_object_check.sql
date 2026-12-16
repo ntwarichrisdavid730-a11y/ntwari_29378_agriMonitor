@@ -1,0 +1,24 @@
+-- Name: NTWARI CHRIS DAVID
+-- Student ID: 29378
+-- Group: Monday (Group I)
+-- Project: AgriMonitor Rwanda
+-- Phase: VII
+-- Purpose: Check innovation database objects and source data
+
+SELECT
+    OBJECT_NAME,
+    OBJECT_TYPE,
+    STATUS
+FROM USER_OBJECTS
+WHERE OBJECT_NAME IN (
+    'ALERT_THRESHOLD',
+    'LOSS_ALERT',
+    'SP_GENERATE_LOSS_ALERTS'
+)
+ORDER BY OBJECT_TYPE, OBJECT_NAME;
+
+SELECT COUNT(*) AS CROP_LOSS_RECORDS
+FROM CROP_LOSS;
+
+SELECT COUNT(*) AS FARMER_CROP_RECORDS
+FROM FARMER_CROP;

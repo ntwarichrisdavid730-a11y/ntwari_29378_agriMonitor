@@ -1,0 +1,26 @@
+-- Name: NTWARI CHRIS DAVID
+-- Student ID: 29378
+-- Group: Monday (Group I)
+-- Project: AgriMonitor Rwanda
+-- Phase: VII
+-- Purpose: Test smart post-harvest loss alerts
+
+SET SERVEROUTPUT ON;
+
+BEGIN
+    SP_GENERATE_LOSS_ALERTS;
+    COMMIT;
+END;
+/
+
+SELECT
+    ALERT_ID,
+    FARMER_CROP_ID,
+    LOSS_PERCENT,
+    ALERT_MESSAGE,
+    ALERT_DATE
+FROM LOSS_ALERT
+ORDER BY ALERT_ID;
+
+SELECT COUNT(*) AS TOTAL_GENERATED_ALERTS
+FROM LOSS_ALERT;
