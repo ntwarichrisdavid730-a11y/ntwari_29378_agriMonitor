@@ -1,0 +1,26 @@
+-- Name: NTWARI CHRIS DAVID
+-- Student ID: 29378
+-- Group: Monday (Group I)
+-- Project: AgriMonitor Rwanda
+-- Purpose: Trace Transaction A
+
+BEGIN
+    DBMS_SESSION.SESSION_TRACE_ENABLE(
+        waits => TRUE,
+        binds => TRUE
+    );
+END;
+/
+
+SELECT
+    FARMER_CROP_ID,
+    COUNT(*) AS RECORD_COUNT,
+    SUM(TOTAL_HARVEST_KG) AS TOTAL_HARVEST_KG
+FROM FARMER_CROP
+GROUP BY FARMER_CROP_ID
+ORDER BY FARMER_CROP_ID;
+
+BEGIN
+    DBMS_SESSION.SESSION_TRACE_DISABLE;
+END;
+/
