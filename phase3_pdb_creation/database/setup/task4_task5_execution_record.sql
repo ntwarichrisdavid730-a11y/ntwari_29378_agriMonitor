@@ -1,0 +1,52 @@
+-- Student Name: NTWARI CHRIS DAVID
+-- Student ID: 29378
+-- Group: Monday (Group I)
+-- Project: AgriMonitor Rwanda
+
+
+SELECT USER AS CONNECTED_USER,
+       SYS_CONTEXT('USERENV', 'CON_NAME') AS CONTAINER_NAME,
+       SYS_CONTEXT('USERENV', 'SERVICE_NAME') AS SERVICE_NAME
+FROM dual;
+
+SELECT name, value
+FROM v$parameter
+WHERE name IN (
+    'db_recovery_file_dest',
+    'db_recovery_file_dest_size',
+    'log_archive_dest_1'
+)
+ORDER BY name;
+
+ALTER SYSTEM SET log_archive_dest_1 =
+'LOCATION=C:\APP\ORADATA\ORCL\ARCHIVELOG'
+SCOPE=BOTH;
+
+SELECT name, value
+FROM v$parameter
+WHERE name = 'log_archive_dest_1';
+
+SELECT name, log_mode, open_mode
+FROM v$database;
+
+SELECT name, open_mode
+FROM v$pdbs
+WHERE name = 'MON_29378_NTWARI_AGRIMON_DB';
+
+SELECT DBMS_XDB_CONFIG.GETHTTPSPORT() AS HTTPS_PORT
+FROM dual;
+
+ALTER SESSION SET CONTAINER = MON_29378_NTWARI_AGRIMON_DB;
+
+SELECT SYS_CONTEXT('USERENV', 'CON_NAME') AS CONTAINER_NAME,
+       DBMS_XDB_CONFIG.GETHTTPSPORT() AS HTTPS_PORT
+FROM dual;
+
+BEGIN
+    DBMS_XDB_CONFIG.SETHTTPSPORT(5578);
+END;
+/
+
+SELECT SYS_CONTEXT('USERENV', 'CON_NAME') AS CONTAINER_NAME,
+       DBMS_XDB_CONFIG.GETHTTPSPORT() AS HTTPS_PORT
+FROM dual;
