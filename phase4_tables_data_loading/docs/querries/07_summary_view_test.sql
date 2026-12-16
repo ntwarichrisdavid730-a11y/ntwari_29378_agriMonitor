@@ -1,0 +1,4 @@
+-- Test 2: Crop production summary view
+SELECT *
+FROM VW_CROP_PRODUCTION_SUMMARY
+FETCH FIRST 20 ROWS ONLY;
